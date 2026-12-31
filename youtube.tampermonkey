@@ -1,0 +1,110 @@
+// ==UserScript==
+// @name         YouTube - Rounded Mplus Font
+// @namespace    Amogacito
+// @version      1.0
+// @description  Apply Amogacito typography to YouTube
+// @match        https://www.youtube.com/*
+// @match        https://music.youtube.com/*
+// @run-at       document-start
+// @grant        GM_addStyle
+// ==/UserScript==
+
+(function () {
+    'use strict';
+
+    // Load the same font families used by the other Amogacito typeface scripts.
+    const fontLink = document.createElement('link');
+    fontLink.rel = 'stylesheet';
+    fontLink.href =
+        'https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&family=M+PLUS+Rounded+1c:wght@100..900&family=Noto+Sans+SC:wght@100..900&display=swap';
+
+    (document.head || document.documentElement).appendChild(fontLink);
+
+    const defaultFont =
+        '"Rounded Mplus 1c", "M PLUS Rounded 1c", "Chiron GoRound TC", sans-serif';
+
+    GM_addStyle(`
+        /* YouTube typography variables */
+        :root,
+        html {
+            --yt-spec-font-family: ${defaultFont} !important;
+            --ytd-video-primary-info-renderer-title-font-family: ${defaultFont} !important;
+        }
+
+        /* General interface and page text */
+        html,
+        body,
+        body *,
+        body *::before,
+        body *::after {
+            font-family: ${defaultFont} !important;
+        }
+
+        /* Traditional Chinese */
+        :lang(zh-Hant),
+        :lang(zh-Hant) *,
+        :lang(zh-TW),
+        :lang(zh-TW) *,
+        :lang(zh-HK),
+        :lang(zh-HK) *,
+        :lang(zh-MO),
+        :lang(zh-MO) * {
+            font-family: "Chiron GoRound TC", sans-serif !important;
+        }
+
+        /* Simplified Chinese */
+        :lang(zh-Hans),
+        :lang(zh-Hans) *,
+        :lang(zh-CN),
+        :lang(zh-CN) *,
+        :lang(zh-SG),
+        :lang(zh-SG) * {
+            font-family: "Noto Sans SC", sans-serif !important;
+        }
+
+        /* Keep YouTube's icon and symbol fonts intact */
+        yt-icon,
+        yt-icon *,
+        .yt-icon,
+        .yt-icon *,
+        .material-icons,
+        .material-icons-extended,
+        [class*="yt-spec-icon"],
+        tp-yt-iron-icon,
+        tp-yt-iron-icon * {
+            font-family: inherit !important;
+        }
+
+        /* WeTube wordmark text inside YouTube's SVG logo */
+        #youtube-paths_yt9 text {
+            font-family: "M PLUS Rounded 1c", sans-serif !important;
+            font-size: 16px !important;
+            font-weight: 800 !important;
+            letter-spacing: -0.5px !important;
+        }
+    `);
+
+    // Replace only the SVG wordmark paths; keep the YouTube play-button mark intact.
+    function replaceYouTubeWordmark() {
+        const wordmark = document.getElementById('youtube-paths_yt9');
+
+        if (!wordmark || wordmark.dataset.wetubeReplaced === 'true') return;
+
+        const svgText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        svgText.setAttribute('x', '0');
+        svgText.setAttribute('y', '15');
+        svgText.textContent = 'WeTube';
+
+        wordmark.replaceChildren(svgText);
+        wordmark.dataset.wetubeReplaced = 'true';
+    }
+
+    // YouTube is a single-page app, so observe DOM updates as well.
+    const observer = new MutationObserver(replaceYouTubeWordmark);
+    observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true
+    });
+
+    replaceYouTubeWordmark();
+})();
