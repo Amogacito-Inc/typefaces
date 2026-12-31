@@ -1,0 +1,51 @@
+
+// ==UserScript==
+// @name         ChatGPT - M PLUS Rounded 1c + Chiron GoRound TC
+// @namespace    Amogacito
+// @version      1.0
+// @description  Apply M PLUS Rounded 1c and Chiron GoRound TC to ChatGPT
+// @match        https://chatgpt.com/*
+// @run-at       document-start
+// @grant        GM_addStyle
+// ==/UserScript==
+
+(function () {
+    'use strict';
+
+    // Load fonts from Google Fonts
+    const fontLink = document.createElement('link');
+    fontLink.rel = 'stylesheet';
+    fontLink.href =
+        'https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&family=M+PLUS+Rounded+1c:wght@100..900&family=M+PLUS+1+Code:wght@100..700&display=swap';
+
+    document.documentElement.appendChild(fontLink);
+
+
+    // Apply fonts throughout ChatGPT
+    GM_addStyle(`
+        :root {
+            --font-sans: "Rounded Mplus 1c", "M PLUS Rounded 1c", "Chiron GoRound TC", sans-serif !important;
+            --font-mono: "M PLUS 1 Code", SF Mono, monospace !important;
+        }
+
+        html,
+        body,
+        body *,
+        body *::before,
+        body *::after {
+            font-family:
+                "Rounded Mplus 1c", "M PLUS Rounded 1c",
+                "Chiron GoRound TC",
+                sans-serif !important;
+        }
+
+        code,
+        pre,
+        code *,
+        pre * {
+            font-family:
+                "M Plus 1 Code",
+                monospace !important;
+        }
+    `);
+})();
