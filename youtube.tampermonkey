@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube - Rounded Mplus Font + WeTube
 // @namespace    Amogacito
-// @version      1.1
+// @version      1.2
 // @description  Apply Amogacito typography to YouTube and replace its wordmark with WeTube
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -62,7 +62,7 @@
             font-family: "Noto Sans SC", sans-serif !important;
         }
 
-        /* Keep YouTube's icon and symbol fonts intact */
+        /* Preserve YouTube's icon fonts */
         yt-icon,
         yt-icon *,
         .yt-icon,
@@ -84,18 +84,19 @@
         }
     `);
 
-    // Replace the YouTube logo SVG inside its icon-shape host.
+    // Replace the complete logo SVG, not an ID that YouTube may change.
+    // Keep the surrounding icon host/wrapper intact.
     function replaceYouTubeWordmark() {
         const hosts = document.querySelectorAll(
             '.yt-icon-shape.style-scope.yt-icon.ytSpecIconShapeHost'
         );
 
         hosts.forEach((host) => {
-            if (host.dataset.wetubeReplaced === 'true') return;
+            const originalSvg = host.querySelector('svg');
+            if (!originalSvg || originalSvg.dataset.wetubeReplaced === 'true') return;
 
             const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-            svg.setAttribute('id', 'yt-ringo2-svg_yt9');
             svg.setAttribute('width', '93');
             svg.setAttribute('height', '20');
             svg.setAttribute('viewBox', '0 0 93 20');
@@ -106,18 +107,19 @@
                 'pointer-events: none; display: inherit; width: 100%; height: 100%;'
             );
 
+            // The first group is the play-button mark; the second is the new wordmark.
             svg.innerHTML = `
                 <g>
                     <path d="M14.4848 20C14.4848 20 23.5695 20 25.8229 19.4C27.0917 19.06 28.0459 18.08 28.3808 16.87C29 14.65 29 9.98 29 9.98C29 9.98 29 5.34 28.3808 3.14C28.0459 1.9 27.0917 0.94 25.8229 0.61C23.5695 0 14.4848 0 14.4848 0C14.4848 0 5.42037 0 3.17711 0.61C1.9286 0.94 0.954148 1.9 0.59888 3.14C0 5.34 0 9.98 0 9.98C0 9.98 0 14.65 0.59888 16.87C0.954148 18.08 1.9286 19.06 3.17711 19.4C5.42037 20 14.4848 20 14.4848 20Z" fill="#FF0033"></path>
                     <path d="M19 10L11.5 5.75V14.25L19 10Z" fill="white"></path>
                 </g>
-                <g id="youtube-paths_yt9" data-wetube-replaced="true">
+                <g>
                     <text x="0" y="15">　　WeTube</text>
                 </g>
             `;
 
-            host.replaceChildren(svg);
-            host.dataset.wetubeReplaced = 'true';
+            svg.dataset.wetubeReplaced = 'true';
+            originalSvg.replaceWith(svg);
         });
     }
 
