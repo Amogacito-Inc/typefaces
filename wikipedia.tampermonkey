@@ -1,0 +1,116 @@
+
+// ==UserScript==
+// @name         Wikipedia - Rounded Mplus Font
+// @namespace    amogacito-inc.github.io
+// @version      1.2
+// @description  Language-aware typography for Wikipedia
+// @match        *://*.wikipedia.org/*
+// @match        *://wikipedia.org/*
+// @run-at       document-start
+// @grant        GM_addStyle
+// ==/UserScript==
+
+(function () {
+    'use strict';
+    const link_lol = document.createElement('link');
+
+    link_lol.rel = 'stylesheet';
+    link_lol.href = 'https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&family=M+PLUS+Rounded+1c:wght@400;500;700&family=Noto+Sans+SC:wght@100..900&display=swap';
+
+    document.head.appendChild(link_lol);
+
+    const defaultFont =
+        '"Rounded Mplus 1c", "M PLUS Rounded 1c", "Chiron GoRound TC", sans-serif';
+
+    const headingFont =
+        '"Rounded Mplus 1c ExtraBold", "Rounded Mplus 1c", "M PLUS Rounded 1c", "Chiron GoRound TC", sans-serif';
+
+    GM_addStyle(`
+        /* Default typography */
+        html,
+        body,
+        body *,
+        body *::before,
+        body *::after {
+            font-family: ${defaultFont} !important;
+        }
+
+        /* Default headings */
+        .mw-page-title-main,
+        .mw-heading,
+        .mw-heading h1,
+        .mw-heading h2,
+        .mw-heading h3,
+        .mw-heading h4,
+        .mw-heading h5,
+        .mw-heading h6 {
+            font-family: ${headingFont} !important;
+            font-weight: 800 !important;
+        }
+
+        /* Traditional Chinese */
+        :lang(zh-Hant),
+        :lang(zh-Hant) *,
+        :lang(zh-Hant) *::before,
+        :lang(zh-Hant) *::after,
+        :lang(zh-TW),
+        :lang(zh-TW) *,
+        :lang(zh-TW) *::before,
+        :lang(zh-TW) *::after,
+        :lang(zh-HK),
+        :lang(zh-HK) *,
+        :lang(zh-HK) *::before,
+        :lang(zh-HK) *::after,
+        :lang(zh-MO),
+        :lang(zh-MO) *,
+        :lang(zh-MO) *::before,
+        :lang(zh-MO) *::after {
+            font-family: "Chiron GoRound TC", sans-serif !important;
+        }
+
+        /* Simplified Chinese */
+        :lang(zh-Hans),
+        :lang(zh-Hans) *,
+        :lang(zh-Hans) *::before,
+        :lang(zh-Hans) *::after,
+        :lang(zh-CN),
+        :lang(zh-CN) *,
+        :lang(zh-CN) *::before,
+        :lang(zh-CN) *::after,
+        :lang(zh-SG),
+        :lang(zh-SG) *,
+        :lang(zh-SG) *::before,
+        :lang(zh-SG) *::after {
+            font-family: "Noto Sans SC", sans-serif !important;
+        }
+
+        /* Korean */
+        :lang(ko),
+        :lang(ko) *,
+        :lang(ko) *::before,
+        :lang(ko) *::after {
+            font-family: "Chiron GoRound TC", sans-serif !important;
+        }
+
+        /* Preserve interface icon fonts */
+        .mw-icon,
+        .oo-ui-iconElement-icon,
+        .vector-icon,
+        .mw-ui-icon,
+        .cdx-icon,
+        [class*="oo-ui-icon-"] {
+            font-family: sans-serif !important;
+        }
+        /* Classical Chinese */
+:lang(zh-classical),
+:lang(lzh),
+:lang(zh-classical) *,
+:lang(lzh) *,
+:lang(zh-classical) *::before,
+:lang(lzh) *::before,
+:lang(zh-classical) *::after,
+:lang(lzh) *::after {
+    font-family: "Chiron GoRound TC", sans-serif !important;
+}
+    `);
+})();
